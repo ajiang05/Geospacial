@@ -1,0 +1,180 @@
+Grain Freight Research — Aidan Jiang
+Slide content and speaker notes
+
+MAIN MESSAGE
+
+Higher Illinois River barge freight costs were associated with weaker Illinois
+corn and soybean cash basis in the same week. However, earlier freight changes
+provided little useful information for forecasting later basis changes or grain
+ETF returns in the models tested.
+
+1. DATA AND DEFINITIONS
+
+We used historical datasets behind USDA's Grain Transportation Report:
+- Illinois River weekly downbound barge freight quotes, converted from percent
+  of tariff to U.S. dollars per short ton. One short ton is 2,000 pounds.
+- Illinois elevator corn and soybean cash bids and their paired futures prices.
+  A cash bid is a buyer's offer for physical grain, not necessarily a transaction.
+
+ETF adjusted prices for CORN, SOYB, and WEAT came separately from Yahoo Finance.
+The requested sample started in January 2012. The saved ETF sample ends in
+October 2026. Usable basis levels end in October 2026 for corn and August 2026
+for soybeans, after data-quality exclusions.
+
+Basis = Illinois local cash bid − paired futures price.
+
+“Paired futures price” means the futures quote USDA matched to that crop's cash
+bid for the same historical observation week, generally using a nearby contract.
+It is NOT the price that we later observe in the contract's delivery month.
+Using the paired quote does not, by itself, introduce look-ahead bias.
+
+Example: cash $4.20/bushel − futures $4.50/bushel = basis −$0.30/bushel.
+If cash then rises to $4.25 and futures rises to $4.58, basis becomes −$0.33.
+Basis weakened by 3 cents even though the cash price increased.
+
+2. SAME-WEEK BASIS FINDING
+
+Question: Do freight changes and basis changes move together in the same week?
+
+We used ordinary least squares (OLS) linear regression separately for each crop:
+
+This week's basis change = intercept + coefficient × this week's freight change
+                          + coefficient × previous week's basis change
+                          + calendar-month effects + unexplained error.
+
+Inputs: freight change, previous basis change, and calendar month.
+Outcome: the actual basis change that week. The outcome is NOT another input.
+OLS chooses coefficients that minimize total squared prediction errors. Including
+month and previous basis change helps account for seasonality and recent patterns;
+it does not remove every possible alternative explanation.
+
+Estimated association for a $10/short-ton freight increase:
+                    Corn                       Soybeans
+Basis change        −3.0 cents/bushel           −9.4 cents/bushel
+95% interval        −4.9 to −1.0 cents           −14.3 to −4.4 cents
+Correlation         −0.102                      −0.204
+Adjusted q-value    0.017                       0.002
+Model observations  561 weeks                   511 weeks
+
+Both same-week associations passed our 0.05 adjusted significance threshold.
+The relationships were modest and do not prove freight caused basis to change.
+“Weaker basis” means cash performed worse relative to futures, not necessarily
+that the cash price itself fell.
+
+3. DOES EARLIER FREIGHT PREDICT LATER BASIS?
+
+We separately tested freight changes from two and three weeks earlier against
+the current week's basis change. None of those lagged association tests passed
+the multiple-comparison adjustment.
+
+We also used OLS as a forecasting model. The target was the CURRENT WEEK'S
+BASIS CHANGE, in dollars per bushel, separately for corn and soybeans.
+- Baseline: basis changes from two or three weeks earlier, plus month effects.
+- Freight model: the same inputs, plus freight changes from that earlier week.
+
+We trained on the first 70% of calendar weeks and evaluated on the remaining 30%,
+beginning May 27, 2022. Both models were evaluated on the same available rows.
+Two- and three-week lags allowed assumed publication buffers for both inputs.
+
+Reduction in holdout squared forecast error from adding freight:
+                    Two-week lag               Three-week lag
+Corn                −0.51%                     +0.46%
+Soybeans            −0.10%                     +0.19%
+
+Positive means better forecasts; negative means worse forecasts. These changes
+were negligible. A same-week association did not translate into useful advance
+forecast information in these models.
+
+4. SEPARATE ETF ANALYSIS
+
+Question: Are freight changes related to grain ETF returns or relative returns?
+
+We used weekly log returns, which approximate percentage changes and allow
+comparisons across ETFs with different share prices. We also calculated CORN
+minus SOYB returns and WEAT minus CORN returns. These are ETF relative-performance
+measures, NOT cash basis, physical grain-price spreads, or futures calendar spreads.
+
+We examined five measures at 17 timings each:
+- Same week: one comparison.
+- Freight one through eight weeks earlier: eight comparisons.
+- Freight one through eight weeks later: eight comparisons, checking whether
+  grain returns came first. Later freight was not used to forecast earlier returns.
+
+Five measures × 17 timings = 85 comparisons overall, not 85 for CORN alone.
+At each timing, one correlation was calculated across all available weekly pairs.
+Example: compare week 10 CORN return with week 8 freight change, week 11 return
+with week 9 freight change, and so on for a two-week freight lead.
+
+Earlier freight versus the current week's ETF return:
+ETF       Freight timing       Pearson correlation       Adjusted q-value
+CORN      2 weeks earlier      −0.031                    0.970
+CORN      3 weeks earlier       0.000                    0.996
+SOYB      2 weeks earlier      −0.044                    0.970
+SOYB      3 weeks earlier      −0.065                    0.959
+WEAT      2 weeks earlier      +0.004                    0.970
+WEAT      3 weeks earlier      −0.082                    0.918
+
+None of the 85 ETF lead–lag comparisons passed the adjusted 0.05 threshold.
+Separate ETF OLS forecasts also gained negligible value from adding freight:
+changes in holdout squared forecast error were less than 0.4% in either direction.
+Cash basis was not included in the ETF models.
+
+5. HOW TO EXPLAIN THE STATISTICS
+
+Pearson: How closely two variables follow a straight-line relationship.
++1 means perfectly matching movements; −1 means perfectly opposite movements;
+near zero means little linear relationship. Correlation is not a price-response
+estimate: −0.031 does not mean a 1% freight increase produces a 0.031% ETF decline.
+
+Spearman: Whether relatively high values of one variable tend to coincide with
+relatively high or low values of another, using their ranks. It does not directly
+measure whether peaks and troughs in price graphs line up.
+
+p_hac: A p-value using heteroskedasticity and autocorrelation consistent (HAC)
+standard errors. We used Newey–West adjustments to allow for changing error sizes
+and related errors across weeks. It tests evidence against a zero coefficient;
+it does not measure the size of the relationship.
+
+Adjusted q-value: “We tested many combinations. Some might look promising just
+by luck. This adjustment raises the bar before we call a finding meaningful.”
+BH means Benjamini–Hochberg. We used a 0.05 threshold. A q-value of 0.970 does
+not pass; it does NOT mean a 97% probability the result is wrong.
+The ETF scan adjusted across 85 tests. The basis results were adjusted separately
+across their 10 association and forecasting-coefficient tests.
+
+6. VISUALS TO INCLUDE
+
+- ETF lead–lag correlation heatmap from the notebook: show that relationships
+  were generally weak and none passed the multiple-test adjustment.
+- Basis association and prediction figure:
+  outputs/basis/figures/basis_association_and_prediction.png
+  outputs/basis/figures/basis_association_and_prediction.pdf
+  Left: same-week negative basis associations and uncertain lagged associations.
+  Right: negligible forecast-error improvements after adding freight.
+
+Suggested caption:
+“Higher freight costs were associated with weaker Illinois corn and soybean
+basis in the same week, but provided negligible improvement in forecasting
+subsequent weekly basis changes.”
+
+7. LIMITATIONS AND NEXT RESEARCH QUESTION
+
+These are associations, not causal estimates. We used state-level elevator bids,
+not individual river-elevator transactions. Missing data, invalid contract-month
+labels, and contract-switch transitions were excluded. Historical publication
+timestamps and full contract-year identifiers were unavailable. Forecast results
+apply to the tested linear models and timing assumptions, not every possible model.
+
+The original question—whether river conditions explain or predict freight costs—
+has not yet been tested. The next proposed stage is to combine river conditions
+with freight history, seasonality, diesel prices, and shipment information, then
+test whether this improves freight forecasts. Actual network optimization would
+also require shipment demand, route costs, capacity, and delivery constraints.
+
+RESULT FILES
+
+Notebook: barge_grain_relationships.ipynb
+Basis models: outputs/basis/models.csv
+Basis data checks: outputs/basis/data_audit.csv
+ETF comparisons: outputs/lead_lag_correlations.csv
+ETF forecasts: outputs/predictive_models.csv
