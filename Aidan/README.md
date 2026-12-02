@@ -36,7 +36,7 @@ CSV tables and a run manifest are written to `outputs/`. Rerunning overwrites th
 
 ## Validation status
 
-The authoring environment could not download data or install all notebook dependencies. The notebook is supplied without executed empirical outputs. Core numerical logic is checked locally with synthetic fixtures, kept separate from research data. Run all cells with real inputs to obtain findings.
+The notebook and `basis_analysis.py` were last run end to end on 2 December 2026 with live USDA and Yahoo data (sample January 2012 to the week ending 27 November 2026). The executed notebook, the tables in `outputs/` and the figure in `outputs/basis/figures/` come from that run. Core numerical logic is also checked with synthetic fixtures, kept separate from research data.
 
 ## Local cash basis extension
 

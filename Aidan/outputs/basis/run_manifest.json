@@ -1,0 +1,18 @@
+{
+  "run_utc": "2026-12-02T20:24:50.276683+00:00",
+  "start": "2012-01-01",
+  "end_exclusive": "2026-12-02",
+  "basis_source": "https://agtransport.usda.gov/resource/v85y-3hep.csv",
+  "route": "Illinois River",
+  "markets": [
+    "Illinois"
+  ],
+  "status": "complete",
+  "units": "basis USD/bushel; freight USD/short ton",
+  "timing": "reported observation weeks; prediction lags 2 and 3 weeks, assumed publication buffers",
+  "roll_rule": "exclude basis differences across changes in reported contract month",
+  "limitations": "No historical publication timestamps or futures contract year; state-level bids, not individual elevators.",
+  "basis_input": "data/cache/usda_v85y-3hep.csv",
+  "freight_input": "data/cache/usda_deqi-uken.csv",
+  "estimated_models": 10
+}

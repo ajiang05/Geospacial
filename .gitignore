@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+node_modules/
+Robbie/reports/
+Robbie/data/raw/*
+!Robbie/data/raw/ams_price_spreads.csv

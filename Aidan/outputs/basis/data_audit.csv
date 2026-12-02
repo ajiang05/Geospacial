@@ -1,0 +1,3 @@
+target,raw_rows,usable_level_weeks,usable_change_weeks,first_valid,last_valid,identity_mismatches,invalid_contract_months,roll_or_missing_transition_weeks
+Illinois_Corn,758,756,670,2012-01-06,2026-11-20,0,1,67
+Illinois_Soybeans,758,727,631,2012-01-06,2026-08-14,0,30,76

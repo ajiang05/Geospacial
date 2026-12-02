@@ -1,0 +1,24 @@
+{
+  "run_utc": "2026-12-02T20:24:50.272082+00:00",
+  "start": "2012-01-01",
+  "end_exclusive": "2026-12-02",
+  "route": "Illinois River",
+  "publication_buffer_weeks": 1,
+  "hac_lags": 4,
+  "split_date": "2022-06-10",
+  "barge_input": "USDA deqi-uken (cache or live)",
+  "market_input": "Yahoo adjusted closes (cache or live)",
+  "spread_input": "None",
+  "target_units": {
+    "CORN_log_return": "log-return units",
+    "SOYB_log_return": "log-return units",
+    "WEAT_log_return": "log-return units",
+    "CORN_minus_SOYB": "log-return units",
+    "WEAT_minus_CORN": "log-return units"
+  },
+  "cache_file_mtimes": {
+    "etf_adjusted_2012-01-01_2026-12-02.csv": "2026-12-02T20:24:49.606765+00:00",
+    "usda_deqi-uken.csv": "2026-12-02T20:24:05.370564+00:00",
+    "usda_v85y-3hep.csv": "2026-12-02T20:24:03.706325+00:00"
+  }
+}

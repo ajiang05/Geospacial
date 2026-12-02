@@ -1,0 +1,666 @@
+{
+  "sources": {
+    "rate_twin_cities": "real:https://agtransport.usda.gov/resource/deqi-uken (location=Twin Cities; pub lag 2d)",
+    "rate_mid_miss": "real:https://agtransport.usda.gov/resource/deqi-uken (location=Mid-Mississippi; pub lag 2d)",
+    "rate_illinois": "real:https://agtransport.usda.gov/resource/deqi-uken (location=Lower Illinois; pub lag 2d)",
+    "rate_st_louis": "real:https://agtransport.usda.gov/resource/deqi-uken (location=St. Louis; pub lag 2d)",
+    "rate_cincinnati": "real:https://agtransport.usda.gov/resource/deqi-uken (location=Cincinnati; pub lag 2d)",
+    "rate_lower_ohio": "real:https://agtransport.usda.gov/resource/deqi-uken (location=Lower Ohio; pub lag 2d)",
+    "rate_cairo_memphis": "real:https://agtransport.usda.gov/resource/deqi-uken (location=Cairo-Memphis; pub lag 2d)",
+    "stage_st_louis": "real:https://waterservices.usgs.gov/nwis/dv/?sites=07010000&parameterCd=00065 (gaps filled from USACE CWMS St Louis-Mississippi.Stage.Inst.~1Day.0.MVDhist-rev)",
+    "stage_memphis": "real:https://cwms-data.usace.army.mil/cwms-data/timeseries?office=MVS&name=Memphis-Mississippi.Stage.Inst.~1Day.0.MVDhist-rev + tail after 2026-09-11 from https://mesonet.agron.iastate.edu/cgi-bin/request/hml.py?station=MEMT1&kind=obs (daily mean)",
+    "stage_cairo": "real:https://cwms-data.usace.army.mil/cwms-data/timeseries?office=MVS&name=Cairo-Ohio.Stage.Inst.~1Day.0.MVDhist-rev + tail after 2026-09-11 from https://mesonet.agron.iastate.edu/cgi-bin/request/hml.py?station=CIRI2&kind=obs (daily mean)",
+    "stage_chg_7d_st_louis": "real:https://waterservices.usgs.gov/nwis/dv/?sites=07010000&parameterCd=00065 (gaps filled from USACE CWMS St Louis-Mississippi.Stage.Inst.~1Day.0.MVDhist-rev)",
+    "stage_chg_7d_memphis": "real:https://cwms-data.usace.army.mil/cwms-data/timeseries?office=MVS&name=Memphis-Mississippi.Stage.Inst.~1Day.0.MVDhist-rev + tail after 2026-09-11 from https://mesonet.agron.iastate.edu/cgi-bin/request/hml.py?station=MEMT1&kind=obs (daily mean)",
+    "stage_chg_7d_cairo": "real:https://cwms-data.usace.army.mil/cwms-data/timeseries?office=MVS&name=Cairo-Ohio.Stage.Inst.~1Day.0.MVDhist-rev + tail after 2026-09-11 from https://mesonet.agron.iastate.edu/cgi-bin/request/hml.py?station=CIRI2&kind=obs (daily mean)",
+    "fcst_min_stage_st_louis": "real:https://mesonet.agron.iastate.edu/cgi-bin/request/hml.py?station=EADM7&kind=forecasts (archived NWS HML forecasts, latest issuance <= Fri 23:59 CT, min over next 14d) where fcst_is_nws_st_louis=1 (from 2013-01-04, 58% of rows); otherwise proxy:persistence+damped trend on observed daily stage, min_h(s_t + 0.5*slope7*h), h=1..14; PIT bias-calibrated: minus trailing same-source mean error vs realised 14-day min (104w window, resolved weeks <= t-3w). Uncalibrated values in fcst_raw_min_stage_st_louis",
+    "fcst_min_stage_memphis": "real:https://mesonet.agron.iastate.edu/cgi-bin/request/hml.py?station=MEMT1&kind=forecasts (archived NWS HML forecasts, latest issuance <= Fri 23:59 CT, min over next 14d) where fcst_is_nws_memphis=1 (from 2013-01-04, 58% of rows); otherwise proxy:persistence+damped trend on observed daily stage, min_h(s_t + 0.5*slope7*h), h=1..14; PIT bias-calibrated: minus trailing same-source mean error vs realised 14-day min (104w window, resolved weeks <= t-3w). Uncalibrated values in fcst_raw_min_stage_memphis",
+    "fcst_min_stage_cairo": "real:https://mesonet.agron.iastate.edu/cgi-bin/request/hml.py?station=CIRI2&kind=forecasts (archived NWS HML forecasts, latest issuance <= Fri 23:59 CT, min over next 14d) where fcst_is_nws_cairo=1 (from 2013-01-04, 58% of rows); otherwise proxy:persistence+damped trend on observed daily stage, min_h(s_t + 0.5*slope7*h), h=1..14; PIT bias-calibrated: minus trailing same-source mean error vs realised 14-day min (104w window, resolved weeks <= t-3w). Uncalibrated values in fcst_raw_min_stage_cairo",
+    "barge_grain_tons": "real:https://agtransport.usda.gov/resource/n4pw-9ygw (sum over ['MS Locks 27', 'OH Olmsted', 'AK Lock 1'], all grains; week ending Sat, pub lag 5d)",
+    "export_inspections": "real:https://agtransport.usda.gov/resource/sruw-w49i (corn+soybeans+wheat, all ports, metric tons; week ending Thu, pub lag 4d)",
+    "diesel": "real:https://agtransport.usda.gov/resource/x88w-atzp (region=Midwest = EIA PADD2 No.2 on-highway retail; Monday price, pub lag 1d)",
+    "restriction": "proxy:stage thresholds (no USACE restriction feed): 1 if weekly min stage <= low or weekly max >= high at any gauge; (low, high) ft = {'st_louis': (-2.0, 30.0), 'memphis': (-5.0, 34.0), 'cairo': (10.0, 45.0)}",
+    "ice_closure": "proxy:calendar (12/15 - 3/15, Upper Mississippi seasonal lock closure)",
+    "empty_barge_proxy": "real:https://agtransport.usda.gov/resource/w6ip-grsn (upbound EMPTY barge count at ['Miss Locks 27', 'Ohio Olmsted', 'Ark Lock 1']; coverage starts 2005-08, NaN before; pub lag 5d)",
+    "barge_supply_ref": "derived:trailing 52-week 75% quantile of barge_grain_tons (point-in-time; network supply input)",
+    "export_inspections_miss_gulf": "real:https://agtransport.usda.gov/resource/sruw-w49i (port=MISSISSIPPI R.)",
+    "fcst_is_nws_cairo": "derived:1 if the archived NWS forecast was available that week (real forecasts start 2013-01-04), else 0 (proxy used)",
+    "fcst_is_nws_memphis": "derived:1 if the archived NWS forecast was available that week (real forecasts start 2013-01-04), else 0 (proxy used)",
+    "fcst_is_nws_st_louis": "derived:1 if the archived NWS forecast was available that week (real forecasts start 2013-01-04), else 0 (proxy used)",
+    "fcst_proxy_min_stage_cairo": "proxy:persistence+damped trend on observed daily stage, min_h(s_t + 0.5*slope7*h), h=1..14",
+    "fcst_proxy_min_stage_memphis": "proxy:persistence+damped trend on observed daily stage, min_h(s_t + 0.5*slope7*h), h=1..14",
+    "fcst_proxy_min_stage_st_louis": "proxy:persistence+damped trend on observed daily stage, min_h(s_t + 0.5*slope7*h), h=1..14",
+    "fcst_raw_min_stage_cairo": "real:archived NWS forecast (fcst_is_nws=1) / proxy:persistence+damped trend on observed daily stage, min_h(s_t + 0.5*slope7*h), h=1..14; uncalibrated (level break at the NWS switch)",
+    "fcst_raw_min_stage_memphis": "real:archived NWS forecast (fcst_is_nws=1) / proxy:persistence+damped trend on observed daily stage, min_h(s_t + 0.5*slope7*h), h=1..14; uncalibrated (level break at the NWS switch)",
+    "fcst_raw_min_stage_st_louis": "real:archived NWS forecast (fcst_is_nws=1) / proxy:persistence+damped trend on observed daily stage, min_h(s_t + 0.5*slope7*h), h=1..14; uncalibrated (level break at the NWS switch)",
+    "fwd1_slope": "derived:log(rate_fwd1_st_louis / rate_st_louis)",
+    "fwd3_slope": "derived:log(rate_fwd3_st_louis / rate_st_louis)",
+    "rate_fwd1_cairo_memphis": "real:https://agtransport.usda.gov/resource/svms-9yya (1-month forward quote, same Tuesday quote date as spot; pub lag 2d)",
+    "rate_fwd1_cincinnati": "real:https://agtransport.usda.gov/resource/svms-9yya (1-month forward quote, same Tuesday quote date as spot; pub lag 2d)",
+    "rate_fwd1_illinois": "real:https://agtransport.usda.gov/resource/svms-9yya (1-month forward quote, same Tuesday quote date as spot; pub lag 2d)",
+    "rate_fwd1_lower_ohio": "real:https://agtransport.usda.gov/resource/svms-9yya (1-month forward quote, same Tuesday quote date as spot; pub lag 2d)",
+    "rate_fwd1_mid_miss": "real:https://agtransport.usda.gov/resource/svms-9yya (1-month forward quote, same Tuesday quote date as spot; pub lag 2d)",
+    "rate_fwd1_st_louis": "real:https://agtransport.usda.gov/resource/svms-9yya (1-month forward quote, same Tuesday quote date as spot; pub lag 2d)",
+    "rate_fwd1_twin_cities": "real:https://agtransport.usda.gov/resource/svms-9yya (1-month forward quote, same Tuesday quote date as spot; pub lag 2d)",
+    "rate_fwd3_cairo_memphis": "real:https://agtransport.usda.gov/resource/uuhv-5etw (3-month forward quote, same Tuesday quote date as spot; pub lag 2d)",
+    "rate_fwd3_cincinnati": "real:https://agtransport.usda.gov/resource/uuhv-5etw (3-month forward quote, same Tuesday quote date as spot; pub lag 2d)",
+    "rate_fwd3_illinois": "real:https://agtransport.usda.gov/resource/uuhv-5etw (3-month forward quote, same Tuesday quote date as spot; pub lag 2d)",
+    "rate_fwd3_lower_ohio": "real:https://agtransport.usda.gov/resource/uuhv-5etw (3-month forward quote, same Tuesday quote date as spot; pub lag 2d)",
+    "rate_fwd3_mid_miss": "real:https://agtransport.usda.gov/resource/uuhv-5etw (3-month forward quote, same Tuesday quote date as spot; pub lag 2d)",
+    "rate_fwd3_st_louis": "real:https://agtransport.usda.gov/resource/uuhv-5etw (3-month forward quote, same Tuesday quote date as spot; pub lag 2d)",
+    "rate_fwd3_twin_cities": "real:https://agtransport.usda.gov/resource/uuhv-5etw (3-month forward quote, same Tuesday quote date as spot; pub lag 2d)",
+    "restriction_high": "proxy:stage thresholds (no USACE restriction feed): 1 if weekly min stage <= low or weekly max >= high at any gauge; (low, high) ft = {'st_louis': (-2.0, 30.0), 'memphis': (-5.0, 34.0), 'cairo': (10.0, 45.0)}",
+    "restriction_low": "proxy:stage thresholds (no USACE restriction feed): 1 if weekly min stage <= low or weekly max >= high at any gauge; (low, high) ft = {'st_louis': (-2.0, 30.0), 'memphis': (-5.0, 34.0), 'cairo': (10.0, 45.0)}",
+    "spr_corn_illinois": "real:https://agtransport.usda.gov/resource/an4w-mnp7 (Corn, Gulf - Louisiana bid minus Illinois bid, $/bu; Friday quote, pub lag 6d)",
+    "spr_corn_iowa": "real:https://agtransport.usda.gov/resource/an4w-mnp7 (Corn, Gulf - Louisiana bid minus Iowa bid, $/bu; Friday quote, pub lag 6d)",
+    "spr_soybeans_illinois": "real:https://agtransport.usda.gov/resource/an4w-mnp7 (Soybeans, Gulf - Louisiana bid minus Illinois bid, $/bu; Friday quote, pub lag 6d)",
+    "spr_soybeans_iowa": "real:https://agtransport.usda.gov/resource/an4w-mnp7 (Soybeans, Gulf - Louisiana bid minus Iowa bid, $/bu; Friday quote, pub lag 6d)",
+    "stage_fri_cairo": "real:https://cwms-data.usace.army.mil/cwms-data/timeseries?office=MVS&name=Cairo-Ohio.Stage.Inst.~1Day.0.MVDhist-rev + tail after 2026-09-11 from https://mesonet.agron.iastate.edu/cgi-bin/request/hml.py?station=CIRI2&kind=obs (daily mean)",
+    "stage_fri_memphis": "real:https://cwms-data.usace.army.mil/cwms-data/timeseries?office=MVS&name=Memphis-Mississippi.Stage.Inst.~1Day.0.MVDhist-rev + tail after 2026-09-11 from https://mesonet.agron.iastate.edu/cgi-bin/request/hml.py?station=MEMT1&kind=obs (daily mean)",
+    "stage_fri_st_louis": "real:https://waterservices.usgs.gov/nwis/dv/?sites=07010000&parameterCd=00065 (gaps filled from USACE CWMS St Louis-Mississippi.Stage.Inst.~1Day.0.MVDhist-rev)",
+    "stage_max7_cairo": "real:https://cwms-data.usace.army.mil/cwms-data/timeseries?office=MVS&name=Cairo-Ohio.Stage.Inst.~1Day.0.MVDhist-rev + tail after 2026-09-11 from https://mesonet.agron.iastate.edu/cgi-bin/request/hml.py?station=CIRI2&kind=obs (daily mean)",
+    "stage_max7_memphis": "real:https://cwms-data.usace.army.mil/cwms-data/timeseries?office=MVS&name=Memphis-Mississippi.Stage.Inst.~1Day.0.MVDhist-rev + tail after 2026-09-11 from https://mesonet.agron.iastate.edu/cgi-bin/request/hml.py?station=MEMT1&kind=obs (daily mean)",
+    "stage_max7_st_louis": "real:https://waterservices.usgs.gov/nwis/dv/?sites=07010000&parameterCd=00065 (gaps filled from USACE CWMS St Louis-Mississippi.Stage.Inst.~1Day.0.MVDhist-rev)",
+    "stage_min7_cairo": "real:https://cwms-data.usace.army.mil/cwms-data/timeseries?office=MVS&name=Cairo-Ohio.Stage.Inst.~1Day.0.MVDhist-rev + tail after 2026-09-11 from https://mesonet.agron.iastate.edu/cgi-bin/request/hml.py?station=CIRI2&kind=obs (daily mean)",
+    "stage_min7_memphis": "real:https://cwms-data.usace.army.mil/cwms-data/timeseries?office=MVS&name=Memphis-Mississippi.Stage.Inst.~1Day.0.MVDhist-rev + tail after 2026-09-11 from https://mesonet.agron.iastate.edu/cgi-bin/request/hml.py?station=MEMT1&kind=obs (daily mean)",
+    "stage_min7_st_louis": "real:https://waterservices.usgs.gov/nwis/dv/?sites=07010000&parameterCd=00065 (gaps filled from USACE CWMS St Louis-Mississippi.Stage.Inst.~1Day.0.MVDhist-rev)"
+  },
+  "units": {
+    "rate_twin_cities": "percent of 1976 benchmark tariff",
+    "rate_mid_miss": "percent of 1976 benchmark tariff",
+    "rate_illinois": "percent of 1976 benchmark tariff",
+    "rate_st_louis": "percent of 1976 benchmark tariff",
+    "rate_cincinnati": "percent of 1976 benchmark tariff",
+    "rate_lower_ohio": "percent of 1976 benchmark tariff",
+    "rate_cairo_memphis": "percent of 1976 benchmark tariff",
+    "stage_st_louis": "ft (weekly mean of daily stage, Sat-Fri)",
+    "stage_memphis": "ft (weekly mean of daily stage, Sat-Fri)",
+    "stage_cairo": "ft (weekly mean of daily stage, Sat-Fri)",
+    "stage_chg_7d_st_louis": "ft (Friday stage minus previous Friday stage)",
+    "stage_chg_7d_memphis": "ft (Friday stage minus previous Friday stage)",
+    "stage_chg_7d_cairo": "ft (Friday stage minus previous Friday stage)",
+    "fcst_min_stage_st_louis": "ft (min forecast stage over next 14 days as known at t)",
+    "fcst_min_stage_memphis": "ft (min forecast stage over next 14 days as known at t)",
+    "fcst_min_stage_cairo": "ft (min forecast stage over next 14 days as known at t)",
+    "barge_grain_tons": "short tons per week (Miss L27 + Ohio Olmsted/L52-53 + Ark L1)",
+    "export_inspections": "metric tons per week (corn+soybeans+wheat, all ports)",
+    "diesel": "USD per gallon",
+    "restriction": "0/1",
+    "ice_closure": "0/1",
+    "empty_barge_proxy": "barges per week (upbound empties)",
+    "barge_supply_ref": "",
+    "export_inspections_miss_gulf": "metric tons per week (corn+soybeans+wheat, Mississippi Gulf ports)",
+    "fcst_is_nws_cairo": "0/1 (1 = fcst_min_stage from archived NWS forecast)",
+    "fcst_is_nws_memphis": "0/1 (1 = fcst_min_stage from archived NWS forecast)",
+    "fcst_is_nws_st_louis": "0/1 (1 = fcst_min_stage from archived NWS forecast)",
+    "fcst_proxy_min_stage_cairo": "ft (persistence + damped-trend proxy, always available)",
+    "fcst_proxy_min_stage_memphis": "ft (persistence + damped-trend proxy, always available)",
+    "fcst_proxy_min_stage_st_louis": "ft (persistence + damped-trend proxy, always available)",
+    "fcst_raw_min_stage_cairo": "",
+    "fcst_raw_min_stage_memphis": "",
+    "fcst_raw_min_stage_st_louis": "",
+    "fwd1_slope": "log ratio (forward / spot, St. Louis)",
+    "fwd3_slope": "log ratio (forward / spot, St. Louis)",
+    "rate_fwd1_cairo_memphis": "percent of 1976 benchmark tariff (1-month forward quote)",
+    "rate_fwd1_cincinnati": "percent of 1976 benchmark tariff (1-month forward quote)",
+    "rate_fwd1_illinois": "percent of 1976 benchmark tariff (1-month forward quote)",
+    "rate_fwd1_lower_ohio": "percent of 1976 benchmark tariff (1-month forward quote)",
+    "rate_fwd1_mid_miss": "percent of 1976 benchmark tariff (1-month forward quote)",
+    "rate_fwd1_st_louis": "percent of 1976 benchmark tariff (1-month forward quote)",
+    "rate_fwd1_twin_cities": "percent of 1976 benchmark tariff (1-month forward quote)",
+    "rate_fwd3_cairo_memphis": "percent of 1976 benchmark tariff (3-month forward quote)",
+    "rate_fwd3_cincinnati": "percent of 1976 benchmark tariff (3-month forward quote)",
+    "rate_fwd3_illinois": "percent of 1976 benchmark tariff (3-month forward quote)",
+    "rate_fwd3_lower_ohio": "percent of 1976 benchmark tariff (3-month forward quote)",
+    "rate_fwd3_mid_miss": "percent of 1976 benchmark tariff (3-month forward quote)",
+    "rate_fwd3_st_louis": "percent of 1976 benchmark tariff (3-month forward quote)",
+    "rate_fwd3_twin_cities": "percent of 1976 benchmark tariff (3-month forward quote)",
+    "restriction_high": "0/1",
+    "restriction_low": "0/1",
+    "spr_corn_illinois": "USD per bushel (Gulf bid minus interior bid)",
+    "spr_corn_iowa": "USD per bushel (Gulf bid minus interior bid)",
+    "spr_soybeans_illinois": "USD per bushel (Gulf bid minus interior bid)",
+    "spr_soybeans_iowa": "USD per bushel (Gulf bid minus interior bid)",
+    "stage_fri_cairo": "ft (Friday daily stage)",
+    "stage_fri_memphis": "ft (Friday daily stage)",
+    "stage_fri_st_louis": "ft (Friday daily stage)",
+    "stage_max7_cairo": "",
+    "stage_max7_memphis": "",
+    "stage_max7_st_louis": "",
+    "stage_min7_cairo": "ft (min daily stage over Sat-Fri)",
+    "stage_min7_memphis": "ft (min daily stage over Sat-Fri)",
+    "stage_min7_st_louis": "ft (min daily stage over Sat-Fri)"
+  },
+  "pub_lag_days": {
+    "barge_rates": 2,
+    "grain_tons": 5,
+    "barge_counts": 5,
+    "inspections": 4,
+    "diesel": 1,
+    "stage": 0,
+    "price_spreads": 6
+  },
+  "fetch_errors": {},
+  "built_at": "2026-11-09T22:24:34+00:00",
+  "notes": [
+    "Row t = week ending Friday t; every value was public by end of Friday t (publication lags in pub_lag_days).",
+    "Values are mapped to the first Friday on/after observation_date + lag and carried forward at most 3 weeks when a release is missing.",
+    "Series are latest-vintage downloads (no revision history); AMS/EIA revisions are small but not modelled.",
+    "Rates start 2004-01; empties start 2005-08; NWS forecast archive starts ~2013 (proxy before).",
+    "Memphis/Cairo stage come from USACE CWMS (USGS publishes no 00065 series there)."
+  ],
+  "coverage": [
+    {
+      "column": "rate_twin_cities",
+      "kind": "real",
+      "first": "2004-03-26",
+      "last": "2026-11-06",
+      "non_null_pct": 67.6,
+      "mean": 490.33
+    },
+    {
+      "column": "rate_mid_miss",
+      "kind": "real",
+      "first": "2004-03-19",
+      "last": "2026-11-06",
+      "non_null_pct": 77.5,
+      "mean": 461.554
+    },
+    {
+      "column": "rate_illinois",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 94.8,
+      "mean": 445.264
+    },
+    {
+      "column": "rate_st_louis",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.7,
+      "mean": 367.043
+    },
+    {
+      "column": "rate_cincinnati",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.7,
+      "mean": 395.935
+    },
+    {
+      "column": "rate_lower_ohio",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.7,
+      "mean": 396.253
+    },
+    {
+      "column": "rate_cairo_memphis",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.7,
+      "mean": 334.802
+    },
+    {
+      "column": "stage_st_louis",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.8,
+      "mean": 11.836
+    },
+    {
+      "column": "stage_memphis",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.4,
+      "mean": 11.677
+    },
+    {
+      "column": "stage_cairo",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.4,
+      "mean": 27.157
+    },
+    {
+      "column": "stage_chg_7d_st_louis",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-16",
+      "non_null_pct": 99.8,
+      "mean": 0.01
+    },
+    {
+      "column": "stage_chg_7d_memphis",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-16",
+      "non_null_pct": 98.9,
+      "mean": -0.027
+    },
+    {
+      "column": "stage_chg_7d_cairo",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-16",
+      "non_null_pct": 99.2,
+      "mean": -0.003
+    },
+    {
+      "column": "fcst_min_stage_st_louis",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.8,
+      "mean": 8.75
+    },
+    {
+      "column": "fcst_min_stage_memphis",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.8,
+      "mean": 7.575
+    },
+    {
+      "column": "fcst_min_stage_cairo",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.8,
+      "mean": 22.597
+    },
+    {
+      "column": "barge_grain_tons",
+      "kind": "real",
+      "first": "2003-01-10",
+      "last": "2026-11-06",
+      "non_null_pct": 99.9,
+      "mean": 651813.504
+    },
+    {
+      "column": "export_inspections",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-11-06",
+      "non_null_pct": 100.0,
+      "mean": 2265595.884
+    },
+    {
+      "column": "diesel",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-11-06",
+      "non_null_pct": 100.0,
+      "mean": 3.168
+    },
+    {
+      "column": "restriction",
+      "kind": "proxy",
+      "first": "2003-01-03",
+      "last": "2026-11-06",
+      "non_null_pct": 100.0,
+      "mean": 0.27
+    },
+    {
+      "column": "ice_closure",
+      "kind": "proxy",
+      "first": "2003-01-03",
+      "last": "2026-11-06",
+      "non_null_pct": 100.0,
+      "mean": 0.25
+    },
+    {
+      "column": "empty_barge_proxy",
+      "kind": "real",
+      "first": "2005-09-02",
+      "last": "2026-11-06",
+      "non_null_pct": 88.8,
+      "mean": 547.044
+    },
+    {
+      "column": "barge_supply_ref",
+      "kind": "derived",
+      "first": "2003-02-28",
+      "last": "2026-11-06",
+      "non_null_pct": 99.4,
+      "mean": 779888.605
+    },
+    {
+      "column": "export_inspections_miss_gulf",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-11-06",
+      "non_null_pct": 100.0,
+      "mean": 1123898.908
+    },
+    {
+      "column": "fcst_is_nws_cairo",
+      "kind": "derived",
+      "first": "2003-01-03",
+      "last": "2026-11-06",
+      "non_null_pct": 100.0,
+      "mean": 0.579
+    },
+    {
+      "column": "fcst_is_nws_memphis",
+      "kind": "derived",
+      "first": "2003-01-03",
+      "last": "2026-11-06",
+      "non_null_pct": 100.0,
+      "mean": 0.579
+    },
+    {
+      "column": "fcst_is_nws_st_louis",
+      "kind": "derived",
+      "first": "2003-01-03",
+      "last": "2026-11-06",
+      "non_null_pct": 100.0,
+      "mean": 0.579
+    },
+    {
+      "column": "fcst_proxy_min_stage_cairo",
+      "kind": "proxy",
+      "first": "2003-01-03",
+      "last": "2026-10-16",
+      "non_null_pct": 99.2,
+      "mean": 24.919
+    },
+    {
+      "column": "fcst_proxy_min_stage_memphis",
+      "kind": "proxy",
+      "first": "2003-01-03",
+      "last": "2026-10-16",
+      "non_null_pct": 98.9,
+      "mean": 9.617
+    },
+    {
+      "column": "fcst_proxy_min_stage_st_louis",
+      "kind": "proxy",
+      "first": "2003-01-03",
+      "last": "2026-10-16",
+      "non_null_pct": 99.8,
+      "mean": 10.274
+    },
+    {
+      "column": "fcst_raw_min_stage_cairo",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.8,
+      "mean": 22.203
+    },
+    {
+      "column": "fcst_raw_min_stage_memphis",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.8,
+      "mean": 8.025
+    },
+    {
+      "column": "fcst_raw_min_stage_st_louis",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.8,
+      "mean": 8.325
+    },
+    {
+      "column": "fwd1_slope",
+      "kind": "derived",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.7,
+      "mean": 0.006
+    },
+    {
+      "column": "fwd3_slope",
+      "kind": "derived",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.7,
+      "mean": 0.016
+    },
+    {
+      "column": "rate_fwd1_cairo_memphis",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.7,
+      "mean": 332.841
+    },
+    {
+      "column": "rate_fwd1_cincinnati",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.7,
+      "mean": 389.469
+    },
+    {
+      "column": "rate_fwd1_illinois",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 94.9,
+      "mean": 437.139
+    },
+    {
+      "column": "rate_fwd1_lower_ohio",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.7,
+      "mean": 392.478
+    },
+    {
+      "column": "rate_fwd1_mid_miss",
+      "kind": "real",
+      "first": "2004-02-06",
+      "last": "2026-11-06",
+      "non_null_pct": 77.6,
+      "mean": 457.63
+    },
+    {
+      "column": "rate_fwd1_st_louis",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.7,
+      "mean": 361.501
+    },
+    {
+      "column": "rate_fwd1_twin_cities",
+      "kind": "real",
+      "first": "2004-03-05",
+      "last": "2026-11-06",
+      "non_null_pct": 70.5,
+      "mean": 499.462
+    },
+    {
+      "column": "rate_fwd3_cairo_memphis",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.7,
+      "mean": 330.341
+    },
+    {
+      "column": "rate_fwd3_cincinnati",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.7,
+      "mean": 388.991
+    },
+    {
+      "column": "rate_fwd3_illinois",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.0,
+      "mean": 427.641
+    },
+    {
+      "column": "rate_fwd3_lower_ohio",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.7,
+      "mean": 389.351
+    },
+    {
+      "column": "rate_fwd3_mid_miss",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-10-09",
+      "non_null_pct": 75.3,
+      "mean": 435.487
+    },
+    {
+      "column": "rate_fwd3_st_louis",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-11-06",
+      "non_null_pct": 95.7,
+      "mean": 356.962
+    },
+    {
+      "column": "rate_fwd3_twin_cities",
+      "kind": "real",
+      "first": "2004-01-09",
+      "last": "2026-09-18",
+      "non_null_pct": 69.7,
+      "mean": 480.01
+    },
+    {
+      "column": "restriction_high",
+      "kind": "proxy",
+      "first": "2003-01-03",
+      "last": "2026-11-06",
+      "non_null_pct": 100.0,
+      "mean": 0.137
+    },
+    {
+      "column": "restriction_low",
+      "kind": "proxy",
+      "first": "2003-01-03",
+      "last": "2026-11-06",
+      "non_null_pct": 100.0,
+      "mean": 0.133
+    },
+    {
+      "column": "spr_corn_illinois",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-11-06",
+      "non_null_pct": 100.0,
+      "mean": 0.729
+    },
+    {
+      "column": "spr_corn_iowa",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-11-06",
+      "non_null_pct": 100.0,
+      "mean": 0.797
+    },
+    {
+      "column": "spr_soybeans_illinois",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-11-06",
+      "non_null_pct": 100.0,
+      "mean": 0.827
+    },
+    {
+      "column": "spr_soybeans_iowa",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-11-06",
+      "non_null_pct": 100.0,
+      "mean": 1.155
+    },
+    {
+      "column": "stage_fri_cairo",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-16",
+      "non_null_pct": 99.3,
+      "mean": 27.127
+    },
+    {
+      "column": "stage_fri_memphis",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-16",
+      "non_null_pct": 99.1,
+      "mean": 11.705
+    },
+    {
+      "column": "stage_fri_st_louis",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-16",
+      "non_null_pct": 99.8,
+      "mean": 11.904
+    },
+    {
+      "column": "stage_max7_cairo",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.4,
+      "mean": 29.483
+    },
+    {
+      "column": "stage_max7_memphis",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.4,
+      "mean": 13.747
+    },
+    {
+      "column": "stage_max7_st_louis",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.8,
+      "mean": 13.818
+    },
+    {
+      "column": "stage_min7_cairo",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.4,
+      "mean": 24.713
+    },
+    {
+      "column": "stage_min7_memphis",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.4,
+      "mean": 9.59
+    },
+    {
+      "column": "stage_min7_st_louis",
+      "kind": "real",
+      "first": "2003-01-03",
+      "last": "2026-10-23",
+      "non_null_pct": 99.8,
+      "mean": 10.016
+    }
+  ]
+}

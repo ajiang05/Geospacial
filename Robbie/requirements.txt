@@ -1,0 +1,15 @@
+# Python 3.12. Versions are the ones the reported results were produced with.
+numpy==2.5.4
+pandas==3.0.6
+scipy==1.18.1
+scikit-learn==1.9.1
+statsmodels==0.15.0
+networkx==3.7
+plotly==7.1.0
+matplotlib==3.11.2
+pyarrow==26.0.0
+requests==2.34.2
+joblib==1.6.0
+pytest==9.1.1
+# Optional: the Prophet model is skipped automatically if this is not installed.
+prophet==1.5.0
